@@ -5,6 +5,9 @@
 #include <fstream>
 #include <windows.h>
 #include <vector>
+#include <gtest/gtest.h>
+#include "DynamicArray.hpp"
+#include "QuickSort_Tests.hpp"
 
 void generate_random_array(int* arr, int size, int minVal = 1, int maxVal = 10000)
 {
@@ -12,6 +15,16 @@ void generate_random_array(int* arr, int size, int minVal = 1, int maxVal = 1000
     for (int i = 0; i < size; i++) {
         arr[i] = minVal + std::rand() % (maxVal - minVal + 1);
     }
+}
+
+DynamicArray<int> generate_random_array(int size, int minVal = 1, int maxVal = 10000)
+{
+    DynamicArray<int> arr;
+    std::srand((unsigned)std::time(nullptr));
+    for (int i = 0; i < size; i++) {
+        arr.insert(minVal + std::rand() % (maxVal - minVal + 1));
+    }
+    return arr;
 }
 
 template<typename T>
@@ -42,6 +55,7 @@ void print_array(T* first, int length) {
     }
     std::cout << "\n";
 }
+
 template<typename T, typename Compare>
 long long measure_time(T* first, T* last, Compare comp, bool quicksort, bool hybrid = false) {
     LARGE_INTEGER start, end, freq;
@@ -51,7 +65,7 @@ long long measure_time(T* first, T* last, Compare comp, bool quicksort, bool hyb
         sort(first, last, comp);
     }
     else if (hybrid) {
-        sort(first, last, comp, 90);
+        sort(first, last, comp, 64);
     }
     else {
         insertion_sort(first, last, comp);
@@ -76,10 +90,9 @@ void save_to_CSV(const std::vector<size_t>& sizes,
 
     file.close();
 }
-int main()
-{   
+
+void perform_meauserments() {
     const int size = 150;
-    //int a[size] = { 15, 28, 93, 3, 53, 95, 44, 6, 22, 29, 54, 7, 62, 79, 59, 80, 43, 5, 6, 58 };
     int a[size];
     generate_random_array(a, size);
 
@@ -117,8 +130,6 @@ int main()
         timesInsertion1.push_back(measure_time(test, test + i, [](int a, int b) { return a < b; }, false));
         std::copy(a, a + i, test);
         timesHybrid1.push_back(measure_time(test, test + i, [](int a, int b) { return a < b; }, false, true));
-        //print_array<int>(test, i);
-        //std::cout << measure_time(test, test + i, [](int a, int b) { return a < b; }, false) << "\n";
     }
     for (size_t i = 1; i < size; i++)
     {
@@ -129,35 +140,27 @@ int main()
         timesInsertion2.push_back(measure_time(test, test + i, [](int a, int b) { return a < b; }, false));
         std::copy(a, a + i, test);
         timesHybrid2.push_back(measure_time(test, test + i, [](int a, int b) { return a < b; }, false, true));
-        //print_array<int>(test, i);
-        //std::cout << measure_time(test, test + i, [](int a, int b) { return a < b; }, false) << "\n";
     }
     save_to_CSV(sizes, elementwise_median3(timesQuick, timesQuick1, timesQuick2),
         elementwise_median3(timesInsertion, timesInsertion1, timesInsertion2),
         elementwise_median3(timesHybrid, timesHybrid1, timesHybrid2)
     );
-    /*for (size_t i = 1; i < size; i++)
-    {
-        int test[size];
-        std::copy(a, a + i, test);
-        timesQuick[i-1] = min(measure_time(test, test + i, [](int a, int b) { return a < b; }, true),
-            timesQuick[i-1]);
-        std::copy(a, a + i, test);
-        timesInsertion[i-1] = min(measure_time(test, test + i, [](int a, int b) { return a < b; }, false),
-            timesInsertion[i-1]);
-    }
-    for (size_t i = 1; i < size; i++)
-    {
-        int test[size];
-        std::copy(a, a + i, test);
-        timesQuick[i-1] = min(measure_time(test, test + i, [](int a, int b) { return a < b; }, true),
-            timesQuick[i-1]);
-        std::copy(a, a + i, test);
-        timesInsertion[i-1] = min(measure_time(test, test + i, [](int a, int b) { return a < b; }, false),
-            timesInsertion[i-1]);
-    }*/
-    save_to_CSV(sizes, timesQuick, timesInsertion, timesHybrid);
-    /*sort(a, a + size, [](int a, int b) { return a < b; });
-    print_array<int>(a, size);*/
+}
+
+int main(int argc, char** argv)
+{
+    DynamicArray<int> array = generate_random_array(150);
+    print_array<int>(array.begin(), array.size());
+    sort(array.begin(), array.end(), [](int a, int b) { return a < b; }, 64);
+    print_array<int>(array.begin(), array.size());
+
+
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+    
+
+    return 1;
+
+    //perform_meauserments();
 }
 

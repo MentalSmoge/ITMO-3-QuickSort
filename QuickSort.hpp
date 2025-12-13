@@ -2,7 +2,6 @@
 template<typename T, typename Compare>
 void insertion_sort(T* first, T* last, Compare comp) {
     if (first == last) return;
-
     for (T* i = first + 1; i != last; ++i) {
         T temp = std::move(*i);
         T* j = i;
@@ -16,28 +15,11 @@ void insertion_sort(T* first, T* last, Compare comp) {
     }
 }
 
-
-template<typename T, typename Compare>
-void sort(T* first, T* last, Compare comp, int threshold = 1) {
-    while (last - first > threshold) {
-        T* p = hoare_partition(first, last, comp);
-        T* left_end = p + 1;
-        T* right_begin = p + 1;
-
-        size_t left_len = left_end - first;
-        size_t right_len = last - right_begin;
-        if (left_len < right_len) {
-            sort(first, left_end, comp);
-            first = right_begin;
-        }
-        else {
-            sort(right_begin, last, comp);
-            last = left_end;
-        }
-    }
-    if (last - first > 1) {
-        insertion_sort(first, last, comp);
-    }
+template<typename T>
+void move_swap(T& first, T& second) {
+    T Tmp = std::move(first);
+    first = std::move(second);
+    second = std::move(Tmp);
 }
 
 template<typename T, typename Compare>
@@ -71,27 +53,52 @@ T* get_median(T* first, T* last, Compare comp) {
     return middle;
 }
 
+
 template<typename T, typename Compare>
 T* hoare_partition(T* first, T* last, Compare comp) {
-    T* pivot = get_median(first, last, comp);
-    T pivotValue = *pivot;
+    T* pivot_ptr = get_median(first, last, comp);
+    T pivot = *pivot_ptr;
     T* i = first - 1;
     T* j = last;
 
     while (true) {
         do {
             ++i;
-        } while (comp(*i, pivotValue));
+        } while (comp(*i, pivot));
 
         do {
             --j;
-        } while (comp(pivotValue, *j));
+        } while (comp(pivot, *j));
 
         if (i >= j) {
             return j;
         }
-        T Tmp = std::move(*i);
-        *i = std::move(*j);
-        *j = std::move(Tmp);
+        move_swap(*i, *j);
+    }
+}
+
+template<typename T, typename Compare>
+void sort(T* first, T* last, Compare comp, int threshold = 1) {
+    if (first == nullptr || last == nullptr) {
+        return;
+    }
+    while (last - first > threshold) {
+        T* p = hoare_partition(first, last, comp);
+        T* left_end = p + 1;
+        T* right_begin = p + 1;
+
+        size_t left_len = left_end - first;
+        size_t right_len = last - right_begin;
+        if (left_len < right_len) {
+            sort(first, left_end, comp);
+            first = right_begin;
+        }
+        else {
+            sort(right_begin, last, comp);
+            last = left_end;
+        }
+    }
+    if (last - first > 1) {
+        insertion_sort(first, last, comp);
     }
 }

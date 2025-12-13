@@ -127,7 +127,9 @@
     <ClCompile Include="3_QuickSort.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DynamicArray.hpp" />
     <ClInclude Include="QuickSort.hpp" />
+    <ClInclude Include="QuickSort_Tests.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
